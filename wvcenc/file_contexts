@@ -1,0 +1,4 @@
+(/.*)?    u:object_r:vendor_file:s0
+/lib/*.so u:object_r:vendor_file:s0
+/etc/firmware/teetz/*.ta    u:object_r:vendor_file:s0
+/etc/linker.config.pb       u:object_r:system_file:s0

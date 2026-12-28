@@ -1,0 +1,195 @@
+// *** THIS PACKAGE HAS SPECIAL LICENSING CONDITIONS.  PLEASE
+//     CONSULT THE OWNERS AND opensource-licensing@google.com BEFORE
+//     DEPENDING ON IT IN YOUR PROJECT. ***
+package {
+    // See: http://go/android-license-faq
+    // A large-scale-change added 'default_applicable_licenses' to import
+    // all of the 'license_kinds' from "vendor_amlogic_common_license"
+    // to get the below license kinds:
+    //   SPDX-license-identifier-Apache-2.0
+    //   SPDX-license-identifier-BSD
+    //   SPDX-license-identifier-LGPL
+    //   legacy_by_exception_only (by exception only)
+    //   legacy_proprietary
+    default_applicable_licenses: ["vendor_amlogic_common_license"],
+}
+
+bootstrap_go_package {
+    name: "soong-tee_wvcenc",
+    pkgPath: "android/soong/vendor/amlogic/common/prebuilt/libmediadrm/wvcenc",
+    deps: [
+        "blueprint",
+        "blueprint-pathtools",
+        "blueprint-proptools",
+        "soong",
+        "soong-android",
+        "soong-cc",
+        "soong-etc",
+        "soong-genrule",
+        "soong-tee_common"
+    ],
+    srcs: [
+        "tee_wvcenc.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+liboemcrypto_go_defaults {
+    name: "liboemcrypto_bp_module",
+}
+
+apex_key {
+    name: "com.amlogic.oemcrypto.key",
+    public_key: "com.amlogic.oemcrypto.avbpubkey",
+    private_key: "com.amlogic.oemcrypto.pem",
+}
+
+android_app_certificate {
+    name: "com.amlogic.oemcrypto.certificate",
+    certificate: "com.amlogic.oemcrypto",
+}
+
+wvcenc_ta_prebuilt_go_defaults {
+    name: "wvcenc_ta_prebuilt_bp_module",
+}
+
+prebuilt_firmware {
+    name: "e043cde0-61d0-11e5-9c26-0002a5d5c51b.ta",
+    vendor: true,
+    relative_install_path: "teetz",
+    defaults: ["wvcenc_ta_prebuilt_bp_module"],
+    enabled: true
+}
+
+wvcenc_ta_lib_prebuilt_go_defaults {
+    name: "wvcenc_ta_lib_prebuilt_bp_module",
+}
+
+prebuilt_ta {
+    name: "e043cde0-61d0-11e5-9c26-0002a5d5c51b",
+    vendor: true,
+    defaults: ["wvcenc_ta_lib_prebuilt_bp_module"],
+}
+
+wvcenc_crypto_ta_lib_prebuilt_go_defaults {
+    name: "wvcenc_crypto_ta_lib_prebuilt_bp_module",
+}
+
+prebuilt_ta {
+    name: "e014470e-e92a-3c26-1a0e-b8eae746ac07",
+    vendor: true,
+    defaults: ["wvcenc_crypto_ta_lib_prebuilt_bp_module"],
+}
+
+prebuilt_etc {
+    name: "widevine_oemcrypto.rc",
+    src: "widevine_oemcrypto.rc",
+}
+
+cc_prebuilt_library_shared {
+    name: "liboemcrypto",
+    defaults: ["liboemcrypto_bp_module"],
+    vendor: true,
+    shared_libs: [
+        "libcrypto",
+        "libcutils",
+        "liblog",
+        "libteec",
+        "libutils",
+        "libz"
+    ],
+    enabled: true
+}
+
+linker_config {
+    name: "oemcrypt-linker-config",
+    src: "linker.config.json",
+    installable: false,
+}
+
+soong_config_module_type {
+    name: "amlogic_wvcenc_apex_source_build",
+    module_type: "apex",
+    config_namespace: "amlogic_vendorconfig",
+    bool_variables: ["build_widevine_oemcrypto_apex_with_source"],
+    properties: [
+        "enabled"
+    ]
+}
+
+amlogic_wvcenc_apex_source_build {
+    name: "com.amlogic.oemcrypto",
+    enabled: false,
+    soong_config_variables: {
+        build_widevine_oemcrypto_apex_with_source: {
+            enabled: true,
+        },
+    },
+    file_contexts: "file_contexts",
+    manifest: "manifest.json",
+    key: "com.amlogic.oemcrypto.key",
+    certificate: ":com.amlogic.oemcrypto.certificate",
+    updatable: false,
+    vendor: true,
+    min_sdk_version: "34",
+    arch: {
+        x86: {
+            enabled : false
+        },
+        x86_64: {
+            enabled : false
+        },
+        arm: {
+            native_shared_libs: ["liboemcrypto"],
+            prebuilts: [
+                "e043cde0-61d0-11e5-9c26-0002a5d5c51b.ta",
+                "oemcrypt-linker-config",
+                "widevine_oemcrypto.rc"
+            ]
+        },
+        arm64: {
+            native_shared_libs: ["liboemcrypto"],
+            prebuilts: [
+                "e043cde0-61d0-11e5-9c26-0002a5d5c51b.ta",
+                "oemcrypt-linker-config",
+                "widevine_oemcrypto.rc"
+            ]
+        }
+    }
+}
+
+soong_config_module_type {
+    name: "amlogic_wvcenc_apex_prebuilt_build",
+    module_type: "prebuilt_apex",
+    config_namespace: "amlogic_vendorconfig",
+    bool_variables: ["build_widevine_oemcrypto_apex_with_source"],
+    value_variables: ["build_widevine_apex_source"],
+    properties: [
+        "enabled",
+        "arch"
+    ]
+}
+
+amlogic_wvcenc_apex_prebuilt_build {
+    name: "com.amlogic.oemcrypto",
+    enabled: false,
+    soong_config_variables: {
+        build_widevine_oemcrypto_apex_with_source: {
+            enabled: false,
+        },
+        build_widevine_apex_source: {
+            enabled: true,
+            arch: {
+                arm: {
+                    src: "%s/arm/com.amlogic.oemcrypto.apex",
+                },
+                arm64: {
+                    src: "%s/arm64/com.amlogic.oemcrypto.apex",
+                }
+            }
+        }
+    },
+    filename: "com.amlogic.oemcrypto.apex",
+    installable: true,
+    vendor: true
+}

@@ -1,0 +1,109 @@
+// *** THIS PACKAGE HAS SPECIAL LICENSING CONDITIONS.  PLEASE
+//     CONSULT THE OWNERS AND opensource-licensing@google.com BEFORE
+//     DEPENDING ON IT IN YOUR PROJECT. ***
+package {
+    // See: http://go/android-license-faq
+    // A large-scale-change added 'default_applicable_licenses' to import
+    // all of the 'license_kinds' from "vendor_amlogic_common_license"
+    // to get the below license kinds:
+    //   SPDX-license-identifier-Apache-2.0
+    //   SPDX-license-identifier-BSD
+    //   SPDX-license-identifier-LGPL
+    //   legacy_by_exception_only (by exception only)
+    //   legacy_proprietary
+    default_applicable_licenses: ["vendor_amlogic_common_license"],
+}
+
+bootstrap_go_package {
+    name: "soong-tee_wvcas",
+    pkgPath: "android/soong/vendor/amlogic/common/prebuilt/libmediadrm/wvcas",
+    deps: [
+        "blueprint",
+        "blueprint-pathtools",
+        "blueprint-proptools",
+        "soong",
+        "soong-android",
+        "soong-cc",
+        "soong-etc",
+        "soong-genrule",
+        "soong-tee_common"
+    ],
+    srcs: [
+        "tee_wvcas.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+libwvmediacas_go_defaults {
+    name: "libwvmediacas_go_defaults",
+}
+
+libdec_ca_wvcas_go_defaults {
+    name: "libdec_ca_wvcas_go_defaults",
+}
+
+libdec_ca_wvcas_system_go_defaults {
+    name: "libdec_ca_wvcas_system_go_defaults",
+}
+
+wvcas_ta_prebuilt_go_defaults {
+    name: "wvcas_ta_prebuilt_bp_module",
+}
+
+cc_prebuilt_library_shared {
+    name: "libwvmediacas",
+    compile_multilib: "both",
+
+    defaults: ["libwvmediacas_go_defaults"],
+    proprietary: true,
+    relative_install_path: "mediacas",
+
+    strip: {
+        none: true,
+    },
+
+    check_elf_files: false,
+    shared_libs: [
+        "libcrypto",
+        "libcutils",
+        "liblog",
+        "libprotobuf-cpp-lite",
+        "libutils"
+    ],
+}
+
+cc_prebuilt_library_shared {
+    name: "libdec_ca_wvcas",
+    compile_multilib: "32",
+
+    defaults: ["libdec_ca_wvcas_go_defaults"],
+    proprietary: true,
+
+    strip: {
+        none: true,
+    },
+
+    check_elf_files: false,
+    export_include_dirs: ["include"],
+}
+
+cc_prebuilt_library_shared {
+    name: "libdec_ca_wvcas.system",
+    compile_multilib: "32",
+
+    defaults: ["libdec_ca_wvcas_system_go_defaults"],
+    system_ext_specific: true,
+
+    strip: {
+        none: true,
+    },
+
+    check_elf_files: false,
+    export_include_dirs: ["include"],
+}
+
+prebuilt_ta {
+    name: "e043cde0-61d0-11e5-9c26-0002a5d5c5ca",
+    vendor: true,
+    defaults: ["wvcas_ta_prebuilt_bp_module"],
+}

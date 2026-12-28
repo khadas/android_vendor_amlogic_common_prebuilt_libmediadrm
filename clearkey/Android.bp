@@ -1,0 +1,111 @@
+// *** THIS PACKAGE HAS SPECIAL LICENSING CONDITIONS.  PLEASE
+//     CONSULT THE OWNERS AND opensource-licensing@google.com BEFORE
+//     DEPENDING ON IT IN YOUR PROJECT. ***
+package {
+    // See: http://go/android-license-faq
+    // A large-scale-change added 'default_applicable_licenses' to import
+    // all of the 'license_kinds' from "vendor_amlogic_common_license"
+    // to get the below license kinds:
+    //   SPDX-license-identifier-Apache-2.0
+    //   SPDX-license-identifier-BSD
+    //   SPDX-license-identifier-LGPL
+    //   legacy_by_exception_only (by exception only)
+    //   legacy_proprietary
+    default_applicable_licenses: ["vendor_amlogic_common_license"],
+}
+
+bootstrap_go_package {
+    name: "soong-tee_clearkey",
+    pkgPath: "android/soong/vendor/amlogic/common/prebuilt/libmediadrm/clearkey",
+    deps: [
+        "blueprint",
+        "blueprint-pathtools",
+        "blueprint-proptools",
+        "soong",
+        "soong-android",
+        "soong-cc",
+        "soong-etc",
+        "soong-genrule",
+        "soong-tee_common"
+    ],
+    srcs: [
+        "tee_clearkey.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+libclearkeydrm_go_defaults {
+    name: "libclearkeydrm_bp_module",
+}
+
+tee_clearkey_go_defaults {
+    name: "tee_clearkey_bp_module",
+}
+
+clearkey_ta_prebuilt_go_defaults {
+    name: "clearkey_ta_prebuilt_bp_module",
+}
+
+cc_prebuilt_library_shared {
+    name: "libclearkeydrm",
+    compile_multilib: "first",
+    defaults: ["libclearkeydrm_bp_module"],
+    arch: {
+        x86: {
+            enabled: false,
+        },
+        x86_64: {
+            enabled: false,
+        },
+    },
+
+    strip: {
+        none: true,
+    },
+    proprietary: true,
+    shared_libs: [
+        "libteec",
+        "liblog",
+        "libutils",
+        "libcutils",
+    ],
+}
+
+cc_prebuilt_binary {
+    name: "android.hardware.drm-service.clearkey.secure",
+    defaults: ["tee_clearkey_bp_module"],
+
+    arch: {
+        x86: {
+            enabled: false,
+        },
+        x86_64: {
+            enabled: false,
+        },
+    },
+
+    vendor: true,
+    init_rc: ["android.hardware.drm-service.clearkey.secure.rc"],
+    vintf_fragments: ["android.hardware.drm-service.clearkey.secure.xml"],
+    relative_install_path: "hw",
+    shared_libs: [
+        "libteec",
+        "libbase",
+        "libbinder_ndk",
+        "libcrypto",
+        "liblog",
+        "libstagefright_foundation",
+        "libprotobuf-cpp-lite",
+        "libutils",
+        "android.hardware.drm-V1-ndk",
+        "libcutils",
+        "libclearkeydrm"
+    ],
+    check_elf_files: false,
+}
+
+prebuilt_ta {
+    name: "1077efec-c0b2-4d02-ace3-3c1e52e2fb4b",
+    vendor: true,
+    defaults: ["clearkey_ta_prebuilt_bp_module"],
+}

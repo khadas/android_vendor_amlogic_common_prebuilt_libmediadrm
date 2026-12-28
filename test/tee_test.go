@@ -1,0 +1,67 @@
+package tee_test
+
+import (
+    "android/soong/android"
+    "android/soong/cc"
+    "android/soong/vendor/amlogic/common/prebuilt/libmediadrm/common"
+)
+
+func init() {
+    android.RegisterModuleType("tee_secmem_test_go_defaults",
+                                    tee_secmem_test_DefaultsFactory)
+    android.RegisterModuleType("tee_wvcas_iptv_test_go_defaults",
+                                    tee_wvcas_iptv_test_DefaultsFactory)
+    android.RegisterModuleType("tee_wvcas_iptv_test_sys_go_defaults",
+                                    tee_wvcas_iptv_test_sys_DefaultsFactory)
+}
+
+func tee_secmem_test_DefaultsFactory() (android.Module) {
+    module := cc.DefaultsFactory()
+    android.AddLoadHook(module, func(ctx android.LoadHookContext) {
+        var props common.Props
+        info := common.Information{
+            FileString: "secmem_test",
+            SrcPath: "vendor/amlogic/common/libsecmem",
+            System: false,
+            MultiArch: true,
+        }
+        common.SetProps(ctx, &props, info)
+        p := &props
+        ctx.AppendProperties(p)
+    })
+    return module
+}
+
+func tee_wvcas_iptv_test_DefaultsFactory() (android.Module) {
+    module := cc.DefaultsFactory()
+    android.AddLoadHook(module, func(ctx android.LoadHookContext) {
+        var props common.Props
+        info := common.Information{
+            FileString: "wvcas_iptv_test",
+            SrcPath: "vendor/amlogic/common/widevinecas",
+            System: false,
+            MultiArch: false,
+        }
+        common.SetProps(ctx, &props, info)
+        p := &props
+        ctx.AppendProperties(p)
+    })
+    return module
+}
+
+func tee_wvcas_iptv_test_sys_DefaultsFactory() (android.Module) {
+    module := cc.DefaultsFactory()
+    android.AddLoadHook(module, func(ctx android.LoadHookContext) {
+        var props common.Props
+        info := common.Information{
+            FileString: "wvcas_iptv_test_sys",
+            SrcPath: "vendor/amlogic/common/widevinecas",
+            System: false,
+            MultiArch: false,
+        }
+        common.SetProps(ctx, &props, info)
+        p := &props
+        ctx.AppendProperties(p)
+    })
+    return module
+}

@@ -1,0 +1,70 @@
+// *** THIS PACKAGE HAS SPECIAL LICENSING CONDITIONS.  PLEASE
+//     CONSULT THE OWNERS AND opensource-licensing@google.com BEFORE
+//     DEPENDING ON IT IN YOUR PROJECT. ***
+package {
+    // See: http://go/android-license-faq
+    // A large-scale-change added 'default_applicable_licenses' to import
+    // all of the 'license_kinds' from "vendor_amlogic_common_license"
+    // to get the below license kinds:
+    //   SPDX-license-identifier-Apache-2.0
+    //   SPDX-license-identifier-BSD
+    //   SPDX-license-identifier-LGPL
+    //   legacy_by_exception_only (by exception only)
+    //   legacy_proprietary
+    default_applicable_licenses: ["vendor_amlogic_common_license"],
+}
+
+bootstrap_go_package {
+    name: "soong-wifidisplay",
+    pkgPath: "android/soong/vendor/amlogic/common/prebuilt/libmediadrm/wifidisplay_hdcp",
+    deps: [
+        "blueprint",
+        "blueprint-pathtools",
+        "blueprint-proptools",
+        "soong",
+        "soong-android",
+        "soong-cc",
+        "soong-etc",
+        "soong-genrule",
+        "soong-tee_common"
+    ],
+    srcs: [
+        "tee_wifidisplay.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+wifidisplay_go_defaults {
+    name: "wifidisplay_bp_module",
+}
+
+cc_prebuilt_binary {
+    name: "android.hardware.drm-service.wifidisplay",
+    defaults: ["wifidisplay_bp_module"],
+    vendor: true,
+    init_rc: ["android.hardware.drm-service.wifidisplay.rc"],
+    vintf_fragments: ["manifest_android.hardware.drm-service.wifidisplay.xml"],
+    relative_install_path: "hw",
+    shared_libs: [
+        "libteec",
+        "libcutils",
+        "liblog",
+        "libutils",
+        "libbase",
+        "libbinder_ndk",
+        "libc++",
+        "libc",
+        "libm",
+        "libdl"
+    ]
+}
+
+wfd_hdcp_ta_prebuilt_go_defaults {
+    name: "wfd_hdcp_ta_prebuilt_bp_module",
+}
+
+prebuilt_ta {
+    name: "807798e0-f011-11e5-a5fe-0002a5d5c51b",
+    vendor: true,
+    defaults: ["wfd_hdcp_ta_prebuilt_bp_module"],
+}

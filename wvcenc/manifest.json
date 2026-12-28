@@ -1,0 +1,8 @@
+{
+  "name": "com.amlogic.oemcrypto",
+  "version": 190800003,
+  "provideNativeLibs": [
+    "liboemcrypto.so"
+  ],
+  "vendorBootstrap": true
+}

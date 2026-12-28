@@ -1,0 +1,7 @@
+service vendor.drm-wifidisplay-service /vendor/bin/hw/android.hardware.drm-service.wifidisplay
+    interface aidl android.hardware.drm.IDrmFactory/wifidisplay
+    class hal
+    user media
+    group media mediadrm drmrpc system
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks

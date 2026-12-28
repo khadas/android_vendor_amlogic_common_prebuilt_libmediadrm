@@ -1,0 +1,7 @@
+on post-fs-data
+    mkdir /data/vendor/mediadrm 0770 media mediadrm
+
+on property:apex.all.ready=true
+    mount overlay overlay vendor/lib/teetz/ lowerdir=/vendor/lib/teetz/:/apex/com.amlogic.oemcrypto/etc/firmware/teetz/
+    restart vendor.drm-widevine-hal
+

@@ -1,0 +1,11 @@
+{
+  "common": {
+    "reuseCasWrapper": false,
+    "provisionUrl": "default",
+    "licenseUrl": "default",
+    "pvrScramblingMode": 10
+  },
+  "nagra": {
+    "opVaultUrl": "default"
+  }
+}
